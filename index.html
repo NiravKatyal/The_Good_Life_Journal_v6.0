@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<!-- saved from url=(0057)https://niravkatyal.github.io/The_Good_Life_Journal_v2.0/ -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>The Good Life Journal</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Good Life Journal">
+    <link rel="apple-touch-icon" href="https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500365/LOGO_BANNER_golfjy.png">
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --godrej-green: #5FB233; --godrej-blue: #2798FC; --ink: #1A1A1A; --paper: #EFEFEF; --red: #FF4B4B; }
+        body { font-family: 'Montserrat', sans-serif; background: var(--paper); margin: 0; color: var(--ink); }
+        .container { max-width: 500px; margin: auto; min-height: 100vh; background: white; border-inline: 4px solid var(--ink); display: flex; flex-direction: column; position: relative; }
+        .screen { display: none; flex-direction: column; flex-grow: 1; position: relative; overflow: hidden; background-color: white; }
+        .active { display: flex; }
+        .comic-font { font-family: 'Bangers', cursive; text-transform: uppercase; letter-spacing: 1px; }
+        
+        #global-bg {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background-size: cover; background-position: center;
+            filter: blur(10px) saturate(0.35) brightness(0.6);
+            z-index: 1; display: none;
+        }
+
+        .app-header { background: var(--ink); color: white; padding: 0 0 15px 0; text-align: center; position: relative; z-index: 10; border-bottom: 4px solid var(--ink); }
+        .header-logo-img { width: 100%; display: block; background: white; margin-bottom: 10px; }
+        
+        /* Updated padding and image sizes to reduce white space */
+        .content { padding: 12px 15px; box-sizing: border-box; position: relative; z-index: 5; }
+        .comic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 15px; position: relative; z-index: 10; }
+        
+        /* Increased size from 16/9 to 3/2 */
+        .panel { border: 3px solid var(--ink); aspect-ratio: 3/2; position: relative; background-size: cover; background-position: center; background-color: #eee; }
+        .splash-img { width: 100%; aspect-ratio: 3/2; background-size: cover; background-position: center; border-bottom: 4px solid var(--ink); position: relative; z-index: 2; }
+        
+        /* Center align the bottom panel in Day 1 Grid */
+        #p-stars { grid-column: 1 / span 2; justify-self: center; width: calc(50% - 5px); }
+
+        .caption { position: absolute; bottom: 0; background: white; border-top: 2px solid var(--ink); width: 100%; padding: 4px; font-family: 'Bangers'; font-size: 0.75em; box-sizing: border-box; }
+        .speech-bubble { position: absolute; top: 15px; left: 15px; background: white; padding: 10px; border: 3px solid var(--ink); border-radius: 12px; font-family: 'Bangers'; z-index: 10; }
+
+        label { font-family: 'Bangers'; display: block; margin-top: 12px; font-size: 0.9em; }
+        input, select, textarea { font-family: 'Montserrat'; width: 100%; padding: 10px; margin-top: 4px; border: 2px solid var(--ink); font-weight: bold; box-sizing: border-box; }
+        .disclaimer { font-size: 0.7em; color: #666; margin-top: 20px; line-height: 1.3; text-align: center; }
+
+        .maxdiff-card { border: 3px solid var(--ink); padding: 10px; margin-top: 10px; background: rgba(255,255,255,0.92); }
+        .maxdiff-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #eee; }
+        .amenity-name { flex: 1; font-weight: 700; font-size: 0.8em; }
+        .selection-group { display: flex; }
+        .radio-col { width: 108px; display: flex; justify-content: center; }
+        .radio-col-label { font-family: 'Bangers', cursive; letter-spacing: 0.3px; white-space: nowrap; font-size: 0.9em; }
+        input[type="radio"] { appearance: none; width: 26px; height: 26px; border: 2px solid var(--ink); border-radius: 50%; cursor: pointer; background: white; }
+        input[name*="best"]:checked { background: var(--godrej-green); }
+        input[name*="worst"]:checked { background: var(--red); }
+
+        .emotion-dial { display: flex; justify-content: space-between; margin-top: 20px; width: 100%; gap: 5px; }
+        .emotion-option { flex: 1; cursor: pointer; opacity: 0.3; transition: 0.2s; text-align: center; padding: 5px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .emotion-option.selected { opacity: 1; transform: scale(1.15); background: #f0f0f0; border: 2px solid var(--ink); }
+        .emotion-emoji { font-size: 2.2em; line-height: 1; }
+        .emotion-label { font-family: 'Montserrat'; font-weight: 700; font-size: 0.6em; line-height: 1.15; }
+
+        .btn-main { background: var(--godrej-green); color: white; font-family: 'Bangers'; font-size: 1.5em; padding: 15px; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); cursor: pointer; width: 100%; margin-top: 15px; position: relative; z-index: 10; }
+        .mute-btn { position: fixed; bottom: 16px; right: 16px; z-index: 9999; background: rgba(26,26,26,0.72); color: white; border: 2px solid white; border-radius: 50%; width: 40px; height: 40px; font-size: 1.1em; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        @keyframes bounce-chevron { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+        .scroll-indicator { text-align: center; padding: 10px 0 6px; font-size: 1.6em; color: var(--ink); opacity: 0.4; animation: bounce-chevron 1.4s ease-in-out infinite; position: relative; z-index: 10; user-select: none; }
+        .tap-pill { display: block; text-align: center; font-family: 'Bangers', cursive; font-size: 1em; letter-spacing: 1px; color: white; background: rgba(26,26,26,0.62); border: 2px solid white; border-radius: 30px; padding: 7px 22px; margin: 10px auto 4px; width: fit-content; position: relative; z-index: 10; pointer-events: none; }
+        @keyframes pulse-play { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: 0.85; } }
+        .play-btn { display: block; margin: 12px auto 0; background: var(--ink); color: white; font-family: 'Bangers', cursive; font-size: 1.3em; letter-spacing: 2px; padding: 12px 28px; border: 3px solid white; border-radius: 40px; box-shadow: 4px 4px 0 rgba(0,0,0,0.3); cursor: pointer; animation: pulse-play 2s ease-in-out infinite; position: relative; z-index: 10; }
+        .play-btn:active { transform: scale(0.97); }
+    </style>
+</head>
+<body>
+
+<button class="mute-btn" id="mute-btn" onclick="toggleMute()" title="Toggle voiceover">🔊</button>
+<div class="container">
+    <div id="global-bg"></div>
+
+    <div class="app-header">
+        <img id="main-logo" class="header-logo-img" src="./The Good Life Journal_files/LOGO_BANNER_golfjy.png" alt="Godrej Properties">
+        <span class="comic-font">The Good Life Journal</span>
+    </div>
+
+    <!-- 1. OPENING -->
+    <div id="screen-opening" class="screen active">
+        <div class="comic-grid"><div class="panel" id="cov-1" style="background-image: url(&quot;https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500335/COV1_h0jzvh.png&quot;);"></div><div class="panel" id="cov-2" style="background-image: url(&quot;https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500336/COV2_afmmi7.png&quot;);"></div><div class="panel" id="cov-3" style="background-image: url(&quot;https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500335/COV3_jjwjhm.png&quot;);"></div><div class="panel" id="cov-4" style="background-image: url(&quot;https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500336/COV4_hnggrz.png&quot;);"></div></div>
+        <div class="content" style="text-align:center;"><p class="comic-font" style="font-size:1.2em;">Every home holds a life waiting to happen. Yours starts here.</p><button class="play-btn" id="play-vo-btn" onclick="startSurvey()">▶ PLAY VOICEOVER</button><span class="tap-pill" style="margin-top:14px;">↓ Tap below when ready to begin</span><button class="btn-main" onclick="showScreen(&#39;screen-intake&#39;)">START YOUR STORY</button></div>
+    </div>
+
+    <!-- 2. INTAKE -->
+    <div id="screen-intake" class="screen">
+        <div class="content">
+            <h2 class="comic-font" style="margin:0; color:var(--godrej-green);">Before We Begin</h2>
+            <label>Full Name *</label><input type="text" id="f-name">
+            <label>Age Group *</label><select id="f-age"><option value="">Select...</option><option>Under 25</option><option>25–34</option><option>35–44</option><option>45–54</option><option>55–64</option><option>65+</option></select>
+            <label>Household Composition *</label><select id="f-household"><option value="">Select...</option><option>Alone</option><option>With partner only</option><option value="child">With partner &amp; children</option><option value="child">With children &amp; extended family</option><option>With parents/extended family</option></select>
+            <label>Current Life Stage *</label><select id="f-lifestage"><option value="">Select...</option><option value="career">Independent Living</option><option value="family">Young/Growing Family</option><option value="senior">Retired/Semi Retired</option></select>
+            <button class="btn-main" onclick="startStory()">CONTINUE</button>
+            <p class="disclaimer">Your name is only used to personalise your experience. No contact details are collected. Responses are anonymised for research.</p>
+        </div>
+    </div>
+
+    <!-- 3. WELCOME -->
+    <div id="screen-welcome" class="screen"><div class="splash-img" id="img-welcome"><div class="speech-bubble">WELCOME HOME, <span class="u-name"></span>!</div></div><div class="content"><p class="comic-font">The car pulls away. The gate closes behind you. For the first time — it's just you and your building.</p><span class="tap-pill">↓ Tap to step inside</span><button class="btn-main" onclick="showArc()">STEP INSIDE</button></div></div>
+
+    <!-- 4. DAY 1 ARC -->
+    <div id="screen-arc" class="screen">
+        <div class="content" style="padding-bottom: 0;">
+            <p class="comic-font" style="font-size:1.1em; line-height: 1.2;">There is a unique magic in the first few hours of a new home. Every corner is a secret waiting to be found, and every path is a story you haven't written yet. Today, you wander.</p>
+        </div>
+        <div class="comic-grid">
+            <div class="panel" id="p-water"><div class="caption">WATER FEATURE — STILL. ALIVE. ALREADY YOURS.</div></div>
+            <div class="panel" id="p-zen"><div class="caption">ZEN GARDEN — QUIET IN THE MIDDLE OF EVERYTHING.</div></div>
+            <div class="panel" id="p-forest"><div class="caption">FOREST WALKWAY — LIGHT THROUGH LEAVES. NO DESTINATION.</div></div>
+            <div class="panel" id="p-alcove"><div class="caption">SEATING ALCOVES — A CORNER THAT WAITS FOR YOU.</div></div>
+            <div class="panel" id="p-stars"><div class="caption">STAR GAZING DECK — DAY ONE ENDS UP HERE.</div></div>
+        </div>
+        <div class="scroll-indicator">⌄</div>
+        <div class="content"><span class="tap-pill">↓ Scroll down to continue</span><button class="btn-main" onclick="showReflection()">END OF DAY ONE</button></div>
+    </div>
+
+    <!-- 5. REFLECTION -->
+    <div id="screen-reflection" class="screen"><div class="content"><h2 class="comic-font" style="margin:0; color:white; text-shadow: 2px 2px 4px #000;">Day One. Still With You.</h2><p style="font-size:0.85em; font-weight:bold; color:white; text-shadow: 1px 1px 2px #000;">One space moved you. One you've already forgotten. Which was which?</p><div style="display:flex; justify-content:flex-end;"><div class="radio-col radio-col-label" style="color:var(--godrej-green);">▲ MOVED ME</div><div class="radio-col radio-col-label" style="color:var(--red);">▼ FORGOT IT</div></div><div id="reflection-container" class="maxdiff-card"></div><button class="btn-main" onclick="showBridge()">CARRY ON</button></div></div>
+
+    <!-- 6. BRIDGE 1 -->
+    <div id="screen-bridge" class="screen"><div class="comic-grid"><div class="panel" id="b-1"></div><div class="panel" id="b-2"></div><div class="panel" id="b-3"></div><div class="panel" id="b-4"></div></div><div class="content"><p style="font-size:0.9em; line-height:1.4;">The boxes are unpacked. The building is becoming familiar. Now comes the real question — <strong>if one space opens sooner, another takes three months longer. What do you choose?</strong></p><p style="font-size:0.8em; font-weight:bold; color:var(--godrej-green); line-height:1.4; margin-top:10px;">Your answers decide what opens first when you move in — so choose like it's really your home.</p><span class="tap-pill">↓ Tap to begin your choices</span><button class="btn-main" onclick="showMaxDiff()">WEEK ONE BEGINS</button></div></div>
+
+    <!-- 7. MAXDIFF -->
+    <div id="screen-maxdiff" class="screen"><div class="content"><h2 id="scenario-label" class="comic-font" style="margin:0; color:white; text-shadow: 2px 2px 4px #000;">Scenario 1 of 17</h2><p style="font-size:0.8em; font-weight:bold; margin-top:5px; color:white; text-shadow: 1px 1px 2px #000;">One opens early. One waits. Which matters most — and which can hold?</p><div style="display:flex; justify-content:flex-end; padding-top:10px;"><div class="radio-col radio-col-label" style="color:var(--godrej-green);">▲ OPENS FIRST</div><div class="radio-col radio-col-label" style="color:var(--red);">▼ CAN WAIT</div></div><div id="maxdiff-container" class="maxdiff-card"></div><button class="btn-main" onclick="submitTask()">LOCK IN CHOICE</button></div></div>
+
+    <!-- 8. BRIDGE 2 -->
+    <div id="screen-bridge-2" class="screen"><div class="splash-img" id="img-bridge-2"></div><div class="content"><p class="comic-font" style="font-size:1.1em;">Three months in. The building is yours. But not all of it is ready. And life — as always — doesn't pause.</p><span class="tap-pill">↓ Tap to face the moment</span><button class="btn-main" onclick="showConflict()">FACE THE MOMENT</button></div></div>
+
+    <!-- 9. CONFLICTS -->
+    <div id="screen-conflict" class="screen">
+        <div class="splash-img" id="img-conflict"></div>
+        <div class="content">
+            <h2 id="conflict-title" class="comic-font"></h2><p id="conflict-text" style="font-size:0.9em; font-style:italic; margin:10px 0;"></p>
+            <div class="emotion-dial">
+                <div class="emotion-option" onclick="setEmotion(1)"><span class="emotion-emoji">😡</span><span class="emotion-label">Frustrated</span></div>
+                <div class="emotion-option" onclick="setEmotion(2)"><span class="emotion-emoji">😟</span><span class="emotion-label">Disappointed</span></div>
+                <div class="emotion-option" onclick="setEmotion(3)"><span class="emotion-emoji">😐</span><span class="emotion-label">Doesn't bother me much</span></div>
+                <div class="emotion-option" onclick="setEmotion(4)"><span class="emotion-emoji">🙂</span><span class="emotion-label">Doesn't bother me at all</span></div>
+            </div>
+            <textarea id="conflict-comment" style="margin-top:15px;" placeholder="One thing that would have made this moment better..."></textarea>
+            <button class="btn-main" id="conflict-btn" onclick="nextConflict()">NEXT</button>
+        </div>
+    </div>
+
+    <!-- 10. CLOSING -->
+    <div id="screen-finish" class="screen"><div class="splash-img" id="img-closing"></div><div class="content" style="text-align:center;"><h1 class="comic-font" style="font-size:2.5em; color:var(--godrej-green); margin-bottom:0;">Thank you, <span class="u-name"></span>.</h1><p style="font-weight:bold;">Your story is in. Every answer helps build a better home — for you, and for everyone who follows.</p><p id="sync-status" style="font-size:0.8em; color:var(--godrej-green);">Saving your response...</p></div></div>
+</div>
+
+<script>
+    // PASTE YOUR GOOGLE WEB APP URL HERE
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJRw_d5yY7wRp13JLwHA_sfhW6-mrBQRFYyXO889v_Q5w0iVHz9UTPTGJ6z81y-4Ch/exec";
+
+    const IMAGES = {
+        FAM_CRECHE: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500403/FAM_CRECHE_cvoex9.png",
+        FOREST: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500399/FOREST_xmu8xd.png",
+        FAM_POOL: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500398/FAM_POOL_x0h5ds.png",
+        SENIOR_LIBRARY: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500379/SENIOR_LIBRARY_ugden0.png",
+        STARS: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500371/STARS_t1dvvq.png",
+        SENIOR_YOGA: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500371/SENIOR_YOGA_iwhy8n.png",
+        ZEN: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500369/ZEN_j8jqhx.png",
+        WELCOME: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500369/WELCOME_ulvkls.png",
+        WATER: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500368/WATER_cqbqtf.png",
+        SENIOR_WALK: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500367/SENIOR_WALK_pkw0sx.png",
+        LOGO_BANNER: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500365/LOGO_BANNER_golfjy.png",
+        COUPLE_DEADLINE: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500344/COUPLE_DEADLINE_cildos.png",
+        COUPLE_GYM: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500341/COUPLE_GYM_kcpdah.png",
+        FAM_BIRTHDAY: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500337/FAM_BIRTHDAY_xpge3d.png",
+        COV2: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500336/COV2_afmmi7.png",
+        COV4: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500336/COV4_hnggrz.png",
+        COV3: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500335/COV3_jjwjhm.png",
+        COV1: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500335/COV1_h0jzvh.png",
+        COUPLE_REMATCH: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500334/COUPLE_REMATCH_pvekex.png",
+        CLOSING: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500309/CLOSING_h3advo.png",
+        BG_BLURRED: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500307/BG_BLURRED_ptyqz1.png",
+        B4: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500300/B4_dghukp.png",
+        B3: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500299/B3_wm3aqa.png",
+        B1: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500299/B1_hl5mxz.png",
+        B2: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500299/B2_xhvzyp.png",
+        ALCOVE: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500298/ALCOVE_ossaw3.png",
+        B_MONTH3: "https://res.cloudinary.com/dyqeexpwj/image/upload/v1782500298/B_MONTH3_vgrm4d.png"
+    };
+
+    const VO = {
+        VO_01:  "https://res.cloudinary.com/dyqeexpwj/video/upload/v1782643732/VO_01_lf7d1l.mp3",
+        VO_03:  "https://res.cloudinary.com/dyqeexpwj/video/upload/v1782643733/VO_03_vjfuvu.mp3",
+        VO_04:  "https://res.cloudinary.com/dyqeexpwj/video/upload/v1782646334/VO_04_makhhu.mp3",
+        VO_06:  "https://res.cloudinary.com/dyqeexpwj/video/upload/v1782646334/VO_06_mzzvup.mp3",
+        VO_08:  "https://res.cloudinary.com/dyqeexpwj/video/upload/v1782646334/VO_08_fzc7b6.mp3",
+        VO_09a: "https://res.cloudinary.com/dyqeexpwj/video/upload/v1782646335/VO_09a_fxhrbe.mp3",
+        VO_09b: "https://res.cloudinary.com/dyqeexpwj/video/upload/v1782646337/VO_09b_mvyrdt.mp3",
+        VO_09c: "https://res.cloudinary.com/dyqeexpwj/video/upload/v1782646336/VO_09c_o5dd3d.mp3",
+        VO_09d: "https://res.cloudinary.com/dyqeexpwj/video/upload/v1782646337/VO_09d_omkvnh.mp3",
+        VO_09e: "https://res.cloudinary.com/dyqeexpwj/video/upload/v1782646337/VO_09e_rwlzvy.mp3",
+        VO_09f: "https://res.cloudinary.com/dyqeexpwj/video/upload/v1782646338/VO_09f_y1uolv.mp3",
+        VO_09g: "https://res.cloudinary.com/dyqeexpwj/video/upload/v1782646338/VO_09g_ds8tbt.mp3",
+        VO_09h: "https://res.cloudinary.com/dyqeexpwj/video/upload/v1782646339/VO_09h_yoxef9.mp3",
+        VO_09i: "https://res.cloudinary.com/dyqeexpwj/video/upload/v1782646339/VO_09i_l2gcgk.mp3",
+    };
+    const conflictVO = {
+        "Young Family":   ["VO_09a", "VO_09b", "VO_09c"],
+        "Working Couple": ["VO_09d", "VO_09e", "VO_09f"],
+        "Empty Nester":   ["VO_09g", "VO_09h", "VO_09i"],
+    };
+    let voMuted = false;
+    let activeAudio = null;
+    function startSurvey() {
+        playVO('VO_01');
+        const btn = document.getElementById('play-vo-btn');
+        if (btn) { btn.textContent = '▶ PLAYING...'; btn.style.opacity = '0.5'; btn.style.pointerEvents = 'none'; btn.style.animation = 'none'; }
+    }
+
+    function playVO(key) {
+        if (voMuted || !VO[key]) return;
+        if (activeAudio) { activeAudio.pause(); activeAudio.currentTime = 0; }
+        activeAudio = new Audio(VO[key]);
+        activeAudio.play().catch(() => {});
+    }
+    function stopVO() {
+        if (activeAudio) { activeAudio.pause(); activeAudio.currentTime = 0; activeAudio = null; }
+    }
+    function toggleMute() {
+        voMuted = !voMuted;
+        document.getElementById("mute-btn").textContent = voMuted ? "🔇" : "🔊";
+        if (voMuted) stopVO();
+    }
+    const branchConflicts = {
+        "Young Family": [{ title: "The Birthday", text: "She's turning five. You'd planned the Multipurpose Hall for weeks. However, no opening date confirmed. Twenty families waiting on a call you don't want to make.", img: "FAM_BIRTHDAY" }, { title: "The Sunday Pool", text: "He's been awake since 6:30, asking about the pool. The gate is locked. A sign reads: 'Opens once Phase 2 handovers are complete.'", img: "FAM_POOL" }, { title: "The Monday Rush", text: "On the way to work. The crèche isn't running — vendor onboarding still pending. Meeting at 9am. Child on one arm. Phone in the other.", img: "FAM_CRECHE" }],
+        "Working Couple": [{ title: "The Deadline", text: "Three months working from the bedroom. The coworking space is still not ready. Tomorrow's presentation. Tonight, no internet.", img: "COUPLE_DEADLINE" }, { title: "The Morning Routine", text: "The gym equipment is in crates, visible through the glass wall. Three weeks behind. You lace up your shoes and head to the road instead.", img: "COUPLE_GYM" }, { title: "The Rematch", text: "Your best friend from your college days is visiting from Bangalore. You thought of finally settling the score after all these years. The Indoor Games Room billiards table is wrapped in plastic.", img: "COUPLE_REMATCH" }],
+        "Empty Nester": [{ title: "The Morning Walk", text: "The jogging track is cordoned off — resurfacing work. You take a shorter loop instead. Something about the rhythm is off today.", img: "SENIOR_WALK" }, { title: "The Yoga Class", text: "7am. The yoga room is empty. The instructor contract is still pending. You stand at the door for a moment, then head back upstairs.", img: "SENIOR_YOGA" }, { title: "The Library", text: "The room is beautiful. Shelves built. Light perfect. But the books haven't been procured yet. You sit in a chair anyway, unsure why.", img: "SENIOR_LIBRARY" }]
+    };
+
+    const anchors = ["Swimming Pool", "Gymnasium", "Jogging Track", "Yoga Room", "Badminton Court", "Multipurpose Turf", "Kids Play Area", "Multipurpose Hall", "Coworking Spaces", "Steam Room", "Zumba/Dance Room", "Indoor Games Room", "Senior Citizen Area", "Creche", "Library"];
+    const groupA = ["Concierge Desk", "Convenience Store", "Tennis Court", "Net Cricket", "Basketball Court", "Rock Climbing & Sandpit", "Golf Putting", "Mini Theatre", "Spa", "Music Room", "Barbeque Area", "Fine Dining", "Kitchen Garden"];
+    const groupB = ["Laundromat", "Retail Space", "Cafeteria", "Cycling Track", "Squash Court", "Football Turf", "Skating Rink", "Table Tennis", "Amphitheatre", "Jacuzzi", "Pet Park", "Salon", "Guest Rooms"];
+
+    function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    function tryDealTasks(deck, numTasks, taskSize) {
+        const builtTasks = [];
+        let remaining = [...deck];
+        while (remaining.length > 0) {
+            const task = [];
+            for (let i = 0; i < remaining.length && task.length < taskSize; i++) {
+                if (!task.includes(remaining[i])) {
+                    task.push(remaining[i]);
+                    remaining.splice(i, 1);
+                    i--;
+                }
+            }
+            builtTasks.push(task);
+        }
+        const isValid = builtTasks.length === numTasks && builtTasks.every(t => t.length === taskSize);
+        return { builtTasks, isValid };
+    }
+
+    function buildBalancedTasks(sourcePool, numTasks, taskSize) {
+        const totalSlots = numTasks * taskSize;
+        const base = Math.floor(totalSlots / sourcePool.length);
+        const remainder = totalSlots % sourcePool.length;
+        const shuffledPool = shuffle(sourcePool);
+        let deck = [];
+        shuffledPool.forEach((item, idx) => {
+            const count = idx < remainder ? base + 1 : base;
+            for (let k = 0; k < count; k++) deck.push(item);
+        });
+        // Dealing can occasionally strand duplicate items at the tail of the
+        // deck (nothing left to legally add to the task being filled), which
+        // produces uneven task sizes. Reshuffle and redeal until every task
+        // comes out to exactly `taskSize` items and there are `numTasks` of them.
+        const MAX_ATTEMPTS = 50;
+        for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+            const shuffledDeck = shuffle(deck);
+            const { builtTasks, isValid } = tryDealTasks(shuffledDeck, numTasks, taskSize);
+            if (isValid) return builtTasks;
+        }
+        console.error('buildBalancedTasks: failed to produce a valid deal after', MAX_ATTEMPTS, 'attempts');
+        return tryDealTasks(shuffle(deck), numTasks, taskSize).builtTasks; // fallback, last attempt
+    }
+
+    let userData = { respondent_id: "resp_" + Date.now(), started_at: Date.now(), info: {}, branch: "", group: "", responses: [], reflection: {}, conflicts: [], completed: false };
+    let currentTask = 0, currentConflict = 0, selEmotion = 0, currentItems = [];
+
+    window.onload = () => { 
+        document.getElementById('main-logo').src = IMAGES.LOGO_BANNER;
+        ['cov-1','cov-2','cov-3','cov-4'].forEach((id,i)=>document.getElementById(id).style.backgroundImage=`url("${[IMAGES.COV1,IMAGES.COV2,IMAGES.COV3,IMAGES.COV4][i]}")`);
+    };
+
+    function startStory() {
+        const name = document.getElementById('f-name').value;
+        if(!name || !document.getElementById('f-household').value) return alert("Please fill in the required fields to continue.");
+        userData.info = { name: name, age: document.getElementById('f-age').value, household: document.getElementById('f-household').value, lifestage: document.getElementById('f-lifestage').value };
+        document.querySelectorAll('.u-name').forEach(el => el.innerText = name.split(' ')[0]);
+        document.getElementById('img-welcome').style.backgroundImage = `url("${IMAGES.WELCOME}")`;
+        const ageBandMap = { "Under 25": 22, "25–34": 29, "35–44": 39, "45–54": 49, "55–64": 59, "65+": 65 };
+        const ageNum = ageBandMap[userData.info.age] || 0;
+        const hasChildren = userData.info.household === "child";
+        const isFamilyAge = ageNum >= 25 && ageNum <= 45;
+        const isSeniorAge = ageNum >= 50;
+        const yfScore = (hasChildren ? 1 : 0) + (userData.info.lifestage === "family" ? 1 : 0) + (isFamilyAge ? 1 : 0);
+        const enScore = (userData.info.lifestage === "senior" ? 1 : 0) + (isSeniorAge ? 1 : 0) + (!hasChildren ? 1 : 0);
+        userData.branch = (yfScore >= 2 && yfScore >= enScore) ? "Young Family" : (enScore >= 2) ? "Empty Nester" : "Working Couple";
+        userData.group = Math.random() > 0.5 ? 'A' : 'B';
+        pool = [...anchors, ...(userData.group === 'A' ? groupA : groupB)];
+        userData.taskDeck = buildBalancedTasks(pool, 17, 5);
+        playVO('VO_03');
+        showScreen('screen-welcome');
+    }
+
+    function showArc() {
+        ['p-water','p-zen','p-forest','p-alcove', 'p-stars'].forEach((id, i) => document.getElementById(id).style.backgroundImage = `url("${[IMAGES.WATER, IMAGES.ZEN, IMAGES.FOREST, IMAGES.ALCOVE, IMAGES.STARS][i]}")`);
+        playVO('VO_04');
+        showScreen('screen-arc');
+    }
+
+    function showReflection() {
+        const bg = document.getElementById('global-bg');
+        bg.style.backgroundImage = `url("${IMAGES.BG_BLURRED}")`; bg.style.display = 'block';
+        showScreen('screen-reflection');
+        const cont = document.getElementById('reflection-container'); cont.innerHTML = "";
+        ["Water Feature", "Zen Garden", "Forest Walkway", "Seating Alcoves", "Star Gazing Deck"].forEach(item => {
+            cont.innerHTML += `<div class="maxdiff-row"><div class="amenity-name">${item}</div><div class="selection-group" style="display:flex;"><div class="radio-col"><input type="radio" name="r_best" value="${item}"></div><div class="radio-col"><input type="radio" name="r_worst" value="${item}"></div></div></div>`;
+        });
+    }
+
+    function showBridge() {
+        const b = document.querySelector('input[name="r_best"]:checked'), w = document.querySelector('input[name="r_worst"]:checked');
+        if(!b || !w) return alert("Pick one that moved you most, and one that didn't.");
+        if(b.value === w.value) return alert("These can't be the same space — pick the one that stayed with you and a different one that faded.");
+        userData.reflection = { best: b.value, worst: w.value };
+        document.getElementById('global-bg').style.display = 'none';
+        ['b-1','b-2','b-3','b-4'].forEach((id,i)=>document.getElementById(id).style.backgroundImage=`url("${[IMAGES.B1,IMAGES.B2,IMAGES.B3,IMAGES.B4][i]}")`);
+        playVO('VO_06');
+        showScreen('screen-bridge');
+    }
+
+    function showMaxDiff() { 
+        const bg = document.getElementById('global-bg');
+        bg.style.backgroundImage = `url("${IMAGES.BG_BLURRED}")`; bg.style.display = 'block';
+        showScreen('screen-maxdiff'); renderTask(); 
+    }
+
+    function renderTask() {
+        document.getElementById('scenario-label').innerText = `Scenario ${currentTask + 1} of 17`;
+        const container = document.getElementById('maxdiff-container'); container.innerHTML = "";
+        currentItems = userData.taskDeck[currentTask];
+        currentItems.forEach(item => {
+            container.innerHTML += `<div class="maxdiff-row"><div class="amenity-name">${item}</div><div class="selection-group" style="display:flex;"><div class="radio-col"><input type="radio" name="best" value="${item}"></div><div class="radio-col"><input type="radio" name="worst" value="${item}"></div></div></div>`;
+        });
+    }
+
+    function submitTask() {
+        const b = document.querySelector('input[name="best"]:checked'), w = document.querySelector('input[name="worst"]:checked');
+        if(!b || !w) return alert("Choose what opens first — and what can wait.");
+        if(b.value === w.value) return alert("These can't be the same space — pick one that opens first and a different one that can wait.");
+        userData.responses.push({ task: currentTask+1, items: [...currentItems], best: b.value, worst: w.value });
+        if(currentTask < 16) { currentTask++; renderTask(); } else { 
+            document.getElementById('global-bg').style.display = 'none';
+            document.getElementById('img-bridge-2').style.backgroundImage = `url("${IMAGES.B_MONTH3}")`;
+            playVO('VO_08');
+            showScreen('screen-bridge-2'); 
+        }
+    }
+
+    function showConflict() {
+        const c = branchConflicts[userData.branch][currentConflict];
+        document.getElementById('conflict-title').innerText = c.title;
+        document.getElementById('conflict-text').innerText = c.text;
+        document.getElementById('img-conflict').style.backgroundImage = `url("${IMAGES[c.img]}")`;
+        document.getElementById('conflict-btn').innerText = (currentConflict === 2) ? "CLOSE THE JOURNAL" : "NEXT MOMENT";
+        const voKey = conflictVO[userData.branch] && conflictVO[userData.branch][currentConflict];
+        if (voKey) playVO(voKey);
+        showScreen('screen-conflict');
+    }
+
+    function setEmotion(val) { selEmotion = val; document.querySelectorAll('.emotion-option').forEach((el, i) => el.classList.toggle('selected', i + 1 === val)); }
+
+    function nextConflict() {
+        if(!selEmotion) return alert("Tell us how that felt.");
+        userData.conflicts.push({ title: branchConflicts[userData.branch][currentConflict].title, emotion: selEmotion, comment: document.getElementById('conflict-comment').value });
+        if(currentConflict < 2) { 
+            currentConflict++; selEmotion = 0; 
+            document.querySelectorAll('.emotion-option').forEach(el => el.classList.remove('selected')); 
+            document.getElementById('conflict-comment').value = ""; 
+            showConflict(); 
+        } else { 
+            document.getElementById('img-closing').style.backgroundImage = `url("${IMAGES.CLOSING}")`; 
+            showScreen('screen-finish'); 
+            userData.completed = true; syncToGoogleSheets(); // Trigger sync automatically
+        }
+    }
+
+    function syncToGoogleSheets() {
+        if(!SCRIPT_URL.includes("http")) {
+            document.getElementById('sync-status').innerText = "Stored locally. (Server URL not yet configured)";
+            return;
+        }
+        localStorage.setItem('glj_pending', JSON.stringify(userData));
+        pushToSheets();
+    }
+
+    function pushToSheets() {
+        const raw = localStorage.getItem('glj_pending');
+        if(!raw) return;
+        const statusEl = document.getElementById('sync-status');
+        if(statusEl) statusEl.innerText = "Saving your response...";
+        const formData = new FormData();
+        formData.append('data', raw);
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: formData
+        }).then(() => {
+            localStorage.removeItem('glj_pending');
+            if(statusEl) statusEl.innerText = "Response saved. Thank you for your time.";
+        }).catch(err => {
+            if(statusEl) statusEl.innerText = "You’re offline — your response is saved and will sync automatically when you reconnect.";
+            console.error(err);
+        });
+    }
+
+    window.addEventListener('online', () => {
+        if(localStorage.getItem('glj_pending')) pushToSheets();
+    });
+
+    function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
+</script>
+
+</body></html>
